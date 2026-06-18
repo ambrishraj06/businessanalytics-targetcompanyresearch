@@ -1,324 +1,139 @@
-# Proposal: 1000 ICP-Qualified Companies in One Month
-### DeepThought Business Analytics Internship — Submission by AMBRISH RAJ RS
+# Question 2: The 1000-Company Proposal
+
+I am going to be honest about something before I lay out this plan. When I first read "1000 companies in one month," my instinct was to think about volume. Scrape everything, score everything, ship a spreadsheet. That is the Type-A approach and it produces garbage.
+
+The actual challenge is not finding 1000 names. I can get 10,000 company names in a day from MCA data and Tofler exports. The challenge is making sure each of those 1000 companies is genuinely Federer-qualified — meaning a real founder-led specialty manufacturer in the Rs 50 to 500 crore range that DT could actually sell to. That requires judgment at scale, which is where the interesting engineering problem lives.
+
+Here is how I would do it.
 
 ---
 
-## Goal
+## The Math (Being Realistic)
 
-Build a verified, evidence-backed list of 1000 companies that match DeepThought's Federer ICP — Indian specialty manufacturers, Rs.50Cr-Rs.500Cr revenue, promoter-driven, differentiated product, technical or systems-thinking decision-maker, active growth signals, and demonstrated systems maturity — within 30 calendar days.
+From my Part A work, I profiled 31 companies in detail for Pune. Six scored A-band or B-band. That is roughly a 20 percent pass rate. The assignment estimates 30 percent. I will plan for 25 percent because I would rather have capacity to spare than scramble in week four.
 
-## Reality Check: The Math
+Working backwards from 1000:
+- I need 4000 companies in my raw universe
+- About 2500 survive hard pre-filters like revenue ceiling and subsidiary checks  
+- AI-assisted scoring qualifies roughly 1400 on first pass
+- Human QA knocks it down to 1000 verified companies
 
-From my Part A research, the effective yield was ~20% (A+B band passes from detailed profiles). The assignment estimates 30%. I'll plan for 25% yield to be realistic:
-
-- **To get 1000 passes:** need ~4000 companies in the raw universe
-- **After hard pre-filters (auto-DQ):** ~2500 survive
-- **After AI-assisted scoring:** ~1400 first-pass qualified
-- **After human QA:** ~1000 verified
-
-```
-Raw Universe (4000 companies)
-    |
-    | Hard pre-filters: revenue >500Cr, subsidiaries,
-    | PE-owned, traders, no website, no activity
-    |
-    v
-Screened Pool (2500)
-    |
-    | AI-assisted scoring (6 criteria, website scraping)
-    |
-    v
-First-Pass Qualified (1400)
-    |
-    | Human QA: borderline review, evidence verification,
-    | spot-check strong passes
-    |
-    v
-Final Verified List (1000)
-```
+If my yield ends up being closer to 30 percent, I hit 1000 faster and spend the remaining time adding personalization hooks to the top 250. If the yield is lower than 20 percent, I go wider on sourcing. Either way, 4000 in the initial universe gives me enough cushion.
 
 ---
 
-## Sourcing the Universe (Week 1)
+## Week 1: Build the Universe
 
-The first week is purely about building the raw universe. No scoring yet — just names, websites, cities, and rough segment tags.
+The first week is purely about collecting company names, websites, cities, and rough segment tags. No scoring yet. Just raw material.
 
-### Source 1: DSIR-Recognized R&D Units
-- **What:** DSIR maintains a public directory of ~3000+ companies with recognized in-house R&D units. Available at dsir.gov.in as downloadable PDF/Excel.
-- **Why it works:** DSIR recognition directly pre-signals C3 (R&D investment = differentiation) and C4 (someone technical set up the R&D unit). It filters for seriousness about innovation.
-- **How:** Download the directory, parse by state and industry, filter to manufacturing companies in target segments and cities.
-- **Expected yield:** 800-1000 companies after filtering to target cities + segments.
-- **Limitation:** Skews older, established. Misses newer companies that haven't applied.
+I would pull from these sources in this order, prioritizing structured data that is fast to process:
 
-### Source 2: Expo Exhibitor Directories
-- **What:** Industry expos publish exhibitor lists. Key expos:
-  - CPHI India (pharma/chem) — 2000+ exhibitors
-  - BioAsia Hyderabad (biotech)
-  - Aero India (defence/aerospace)
-  - IMTEX (machine tools)
-  - PackEx (packaging machinery)
-  - Agri Intex (agri-inputs)
-  - MedTech India (medical devices)
-  - India Chem (chemicals)
-- **Why it works:** Exhibitors self-select for growth intent — paying Rs.2-10L for a booth signals C6 (active growth). Expo segments map directly to our industry baskets.
-- **How:** Scrape exhibitor directories from expo websites (Python + BeautifulSoup/Playwright). Most publish name + website + segment. Check archived lists on Wayback Machine for past expos.
-- **Expected yield:** 700-900 companies across 8-10 expos, after deduplication.
-- **Limitation:** Biased toward companies that can afford booths. Misses bootstrapped MSMEs.
+**Day 1 to 2:** Download and parse the DSIR recognized R&D units list, the BSE SME and NSE Emerge company listings, and the USFDA approved facility list for India. These three are structured data — Excel files or searchable databases — so I can process them in hours, not days. Expected yield: about 1500 companies after filtering to target segments and rough revenue band.
 
-### Source 3: BSE SME / NSE Emerge Listed Companies
-- **What:** BSE SME platform and NSE Emerge list small-cap manufacturing companies. Filter by sector.
-- **Why it works:** Public financials (revenue immediately available), annual reports (leadership bios, facility details), and ownership data (promoter holding visible). Fastest to score accurately.
-- **How:** Download BSE/NSE sector-wise company lists. Filter to: chemicals, pharma (non-generic), engineering, electronics, biotech, medical devices, agri-inputs. Use Screener.in queries for refined filtering.
-- **Expected yield:** 400-500 companies in target segments and revenue band.
-- **Limitation:** Only captures listed companies. Most MSMEs in this range are unlisted.
+**Day 2 to 3:** Scrape exhibitor directories from eight to ten target expos. I would write a Python scraper using Playwright for JavaScript-heavy sites and BeautifulSoup for static pages. Key expos are CPHI India, BioAsia, Aero India, IMTEX, India Chem, and PackEx. Most publish exhibitor lists with company name and website. Expected yield: 700 to 900 companies after deduplication.
 
-### Source 4: USFDA / EU-GMP / WHO-GMP Facility Lists
-- **What:** USFDA publishes approved manufacturing facilities globally. EU-GMP and WHO-GMP prequalification lists are public.
-- **Why it works:** Regulatory approval directly evidences E1 (manufacturer), C3 (differentiation), and C7 (systems maturity — you cannot pass USFDA without rigorous process systems). Triple signal in one source.
-- **How:** Search USFDA facility database (fda.gov), filter to India, then to target segments and revenue range. Cross-reference with EU-GMP and WHO lists.
-- **Expected yield:** 300-400 companies after filtering to MSME segment.
-- **Limitation:** Heavy pharma/chem bias. Doesn't cover defence, agri, medtech well.
+**Day 3 to 4:** Pull industry association member directories. ACMA for auto components has 850 plus members. IDMA and BDMA for pharma. ABLE for biotech. AiMeD for medical devices. Some are freely available online, others need a quick registration. Expected yield: 500 to 700 companies.
 
-### Source 5: Industry Association Directories
-- **What:** Member directories from:
-  - IDMA (Indian Drug Manufacturers Association)
-  - BDMA (Bulk Drug Manufacturers Association)
-  - ACMA (Automotive Component Manufacturers Association — 850+ members)
-  - ELCINA (Electronic Industries Association)
-  - Seed Association of India
-  - ABLE (Association of Biotechnology Led Enterprises)
-  - AiMeD (Association of Indian Medical Device Industry)
-- **Why it works:** Active membership signals an operating company in the segment. Directories include company size, product range, contact info, and sometimes certifications.
-- **How:** Some directories are public (ACMA publishes online). Others need registration. Scrape or manually extract.
-- **Expected yield:** 500-700 companies across 6-7 associations.
-- **Limitation:** Heavy overlap with DSIR and expo lists. Deduplication is critical.
+**Day 4 to 5:** Run LinkedIn Sales Navigator searches for technical founders of manufacturing companies across 15 target cities. Filter by education (IIT, NIT, BITS, PhD) and seniority (founder, owner, CXO). Also query MCA data via Tofler for specific NIC codes plus city combinations. And extract what I can from MIDC, GIDC, and TSIIC industrial estate directories. Expected yield: 600 to 800 companies across all three.
 
-### Source 6: MCA / Tofler Data Mining
-- **What:** Ministry of Corporate Affairs has data on all Indian companies — NIC code, paid-up capital, director details, registered address.
-- **Why it works:** NIC codes filter to specific manufacturing sub-segments. Director names give decision-maker info. Paid-up capital provides a rough size proxy.
-- **How:** Use Tofler's finder tool (or Antigravity for MCA data) to query by NIC code + city + capital range. Cross-reference with actual websites to filter out dormant/shell companies.
-- **Expected yield:** 1000-1500 raw names, but ~40% will be dormant, too small, or misclassified.
-- **Limitation:** Very noisy. NIC codes are self-reported. Requires heavy filtering. No website data.
+**Day 5 to 6:** Deduplication. This is more important than people realize. The same company will appear as "ABC Pvt Ltd" in DSIR, "A.B.C. Private Limited" in BSE, and "ABC (India) Pvt. Ltd." on LinkedIn. I would use fuzzy string matching with Levenshtein distance to catch these duplicates, plus CIN matching for listed companies where both DSIR and BSE have the corporate identity number.
 
-### Source 7: LinkedIn Sales Navigator (Inverted Search)
-- **What:** Instead of finding companies and checking if the DM is technical, find technical DMs and check if their company is a manufacturer.
-- **Why it works:** Inverts the search — strong for C4 (Decision-Maker Quality). Find IIT/PhD/BITS alumni who are founders/MDs of manufacturing companies.
-- **How:** Sales Navigator filters: Industry (manufacturing sub-sectors), company headcount (50-500), geography (target cities), seniority (owner, CXO, founder), education (IIT, NIT, BITS, IISc, PhD).
-- **Expected yield:** 400-600 profiles → 300-400 unique companies.
-- **Limitation:** LinkedIn data is self-reported. Indian MSME presence on LinkedIn is patchy.
+**Day 6 to 7:** Website discovery for companies that came in without URLs. Automated Google search using the pattern "company name city site:.com OR site:.in" to find websites. Companies with no discoverable website get flagged — not discarded, because some genuine manufacturers in MIDC estates simply do not have a website.
 
-### Source 8: State Industrial Development Corporation Databases
-- **What:** MIDC (Maharashtra), TSIIC (Telangana), GIDC (Gujarat), KIADB (Karnataka), TIDCO (Tamil Nadu) maintain records of companies in their industrial areas.
-- **Why it works:** Companies in MIDC/GIDC industrial areas are almost always manufacturers (you don't set up in an industrial estate to trade). Location data is precise.
-- **How:** Access MIDC/GIDC company directories. Many are available through RTI requests or published online.
-- **Expected yield:** 600-800 companies across 5 states.
-- **Limitation:** Data format varies by state. Some require manual effort to extract.
-
-### Week 1 Output
-After deduplication across all 8 sources: **~4000 unique companies** with company name, city, and rough segment tag. ~65% will have website URLs. Remaining 35% need website discovery via automated Google search.
-
-### Week 1 Tasks
-| Day | Task |
-|-----|------|
-| 1-2 | Download and parse DSIR list, BSE/NSE SME lists, USFDA facility list. These are structured data — fastest to process. |
-| 2-3 | Scrape exhibitor directories from 8-10 target expos. Build scraper scripts (Python + BeautifulSoup/Playwright). |
-| 3-4 | Extract industry association directories (ACMA, IDMA, BDMA). Query MCA/Tofler for target NIC codes + cities. |
-| 4-5 | LinkedIn Sales Navigator extraction. MIDC/GIDC database extraction. |
-| 5-6 | Deduplicate master list. Fuzzy matching on company names ("ABC Pvt Ltd" vs "ABC Private Limited" vs "A.B.C. Pvt. Ltd."). |
-| 6-7 | Website discovery for companies without URLs. Automated Google search: "{company name} {city} site:.com OR site:.in". |
+**End of Week 1 output:** Approximately 4000 unique companies with name, city, website (where available), and rough segment tag. About 65 percent will have website URLs. The rest need manual enrichment or direct outreach later.
 
 ---
 
-## Automated ICP Scoring (Week 2-3)
+## Week 2 to 3: Scrape and Score
+
+This is where AI does the heavy lifting, but the quality of the output depends entirely on how well I design the scoring pipeline.
 
 ### The Scraper
 
-For each company with a website, scrape up to 8 pages:
-- Homepage
-- /about, /about-us, /about-company
-- /leadership, /team, /management, /board
-- /products, /services, /capabilities
-- /news, /media, /press, /blog
-- /careers, /jobs
-- /contact, /contact-us
-- /certifications, /quality, /accreditations
-
-Concatenate to ~8K tokens max. Use Playwright (handles JavaScript-rendered sites) with a 10-second timeout per page. Respect robots.txt. Rotate user agents.
-
-**Tech stack:** Python + Playwright for scraping, Claude Haiku for first-pass scoring, Claude Sonnet for borderline re-scoring.
+For every company with a website, I would scrape up to eight pages: homepage, about page, leadership or team page, products or capabilities page, news or press page, careers page, contact page, and certifications or quality page. I would use Playwright because many Indian manufacturing websites are built with older JavaScript frameworks that require a real browser to render. Ten second timeout per page. Respect robots.txt. Rotate user agents to avoid blocks. Concatenate everything into a single text blob of roughly 8000 tokens per company.
 
 ### The Scoring Prompt
 
-The LLM scoring prompt will include:
-1. The full Federer ICP definition and scoring rubric (from the assignment)
-2. Worked examples (Ananth Technologies = PASS, S&D Apparel = FAIL)
-3. The scraped website content for the specific company
-4. Instructions to output JSON with 8 fields: E1, E2, C3-C8 (each with score + evidence + confidence level)
+This is the part that makes or breaks the whole pipeline. I would send each company's scraped website content to Claude Haiku with a carefully constructed scoring prompt that includes the full Federer ICP definition, worked examples of a pass and a fail (Ananth Technologies as the pass, S&D Apparel as the fail, straight from the assignment), and explicit anti-inflation rules.
 
-Key prompt engineering decisions:
-- **Calibration set:** Test on 20 manually-scored companies first. If accuracy < 80%, retune the prompt.
-- **Confidence flags:** Each criterion gets a confidence level (high/medium/low). Low-confidence scores get flagged for human QA.
-- **Anti-inflation rules:** Explicit instructions in the prompt: "ISO 9001 is NOT a C3 differentiator. ISO 9001 is baseline. Do not score it as Moderate or Strong for C3."
+The anti-inflation rules matter because LLMs have a tendency to be generous. Here are the specific calibration rules I would bake into the prompt based on patterns I noticed during Part A:
 
-### The Pipeline
+ISO 9001 is baseline. It is not a differentiator. If C3 evidence mentions only ISO 9001 or ISO 14001, score C3 as Weak. A company needs patents, DSIR recognition, USFDA approval, or genuinely proprietary products to score Strong on C3.
 
-```python
-for each company in universe:
-    1. Scrape website (5-8 pages, ~8K tokens)
-    2. Apply hard pre-filters:
-       - No website found → REJECT
-       - Website < 500 chars total → REJECT (placeholder site)
-       - Company name contains "Trading/Imports/Distributors" → REJECT
-       - Known revenue > Rs.500Cr → REJECT
-    3. Send to Claude Haiku with ICP scoring prompt
-    4. Parse JSON response: 8 criterion scores + verdict + evidence
-    5. If verdict = "pass" AND total score 40-55 (borderline):
-       → Re-score with Claude Sonnet
-    6. If any criterion has confidence = "low":
-       → Flag for human QA
-    7. Store result in master spreadsheet
-```
+A B.Tech degree from a tier three college does not make a decision-maker "technical" in the Federer sense. C4 Strong requires demonstrated systems thinking — PhD, IIT or IISc pedigree, or evidence that the founder has implemented structured operational practices like ERP or contribution-based costing. B.Tech alone is Moderate at best.
 
-### Cost Estimate
+Growth signals must be recent. Press articles from 2019 are not evidence of current growth momentum. If C6 evidence references news older than 2024, auto-flag for human review.
 
-| Component | Unit Cost | Volume | Total |
-|-----------|-----------|--------|-------|
-| Haiku first pass | Rs.0.40/company | 2500 companies | Rs.1,000 |
-| Sonnet re-score (borderline ~25%) | Rs.3.50/company | 625 companies | Rs.2,188 |
-| Scraping compute | Negligible (local machine) | — | Rs.0 |
-| **Total AI cost** | | | **Rs.3,188** |
+### The Two-Pass Scoring Architecture
 
-### Speed Estimate
-- Scraping: ~30 sec/company × 2500 companies ÷ 4 parallel workers = ~5.2 hours
-- Haiku scoring: ~3 sec/company × 2500 = ~2.1 hours
-- Sonnet re-scoring: ~5 sec/company × 625 = ~0.9 hours
-- **Total compute: ~8 hours**, spread across 2-3 days
+**First pass with Claude Haiku:** Score all 2500 companies. Haiku is fast and cheap — roughly 40 paisa per company, so the full first pass costs about Rs 1000. Each company gets a JSON output with scores for E1, E2, and C3 through C8, plus evidence text and a confidence flag (high, medium, or low) for each criterion.
 
-### Week 2-3 Tasks
-| Day | Task |
-|-----|------|
-| 8-9 | Build and test scraper on 30 companies. Debug edge cases (JS-heavy sites, redirects, rate limiting). |
-| 10 | Build scoring pipeline: Haiku prompt, JSON parser, result storage. Test on 20-company calibration set. Tune if accuracy < 80%. |
-| 11-14 | Run scraper on full universe (2500 companies, 4 parallel workers). |
-| 15-17 | Run Haiku scoring on all scraped companies. |
-| 17-18 | Run Sonnet re-scoring on borderline cases. |
-| 19 | Compile first-pass results. Expected: ~1400 passes, ~350 flagged for QA. |
+**Second pass with Claude Sonnet for borderlines:** Any company that scores between 40 and 55 total (the borderline C-band) gets re-scored with Sonnet, which has better judgment on ambiguous cases. This will be roughly 25 percent of the first-pass pool, so about 625 companies at approximately Rs 3.50 each, costing around Rs 2200. Sonnet will either upgrade them to B-band or confirm them as not qualifying.
+
+**Speed estimate:** Scraping takes about 30 seconds per company with 4 parallel workers, so roughly 5 hours for 2500 companies. Haiku scoring runs in about 3 seconds per company, so 2 hours total. Sonnet re-scoring takes about 5 seconds per company for 625 borderlines, so under an hour. Total compute time is about 8 hours, spread across two to three working days.
 
 ---
 
-## Human QA (Week 3-4)
+## Week 3 to 4: Quality Control
 
-### Known AI Scoring Failure Modes
+This is where most people would cut corners. I will not, because false positives destroy credibility. If DT's sales team reaches out to a company from my list and discovers it was acquired by Pidilite two years ago, the entire list loses trust. One bad entry undermines fifty good ones.
 
-From my Part A experience, LLMs consistently fail on these patterns:
+### Known AI Failure Modes I Would Watch For
 
-| Failure Mode | Description | Mitigation |
-|-------------|-------------|------------|
-| **C3 inflation** | LLM reads "ISO 9001" and scores C3 as Moderate. ISO 9001 is baseline, not a differentiator. | Explicit anti-inflation rule in prompt. Auto-flag if C3 evidence mentions only ISO 9001/14001. |
-| **C4 false positives** | LLM infers "technical" from any engineering degree. A B.Tech from a tier-3 college running a commodity business ≠ a PhD from IISc running specialty biotech. | Prompt specifies: "C4 Strong requires PhD/IIT/IISc/BITS OR demonstrated systems thinking (ERP/costing models). B.Tech alone is Moderate at best." |
-| **C6 stale growth** | LLM reads press articles from 2019 and scores C6 as Moderate. No activity in 5 years is a red flag, not a growth signal. | Auto-flag if C6 evidence references news older than 2024. |
-| **CRO/service confusion** | Company website says "solutions" and "services" but actually manufactures. LLM takes language too literally. | Prompt includes: "Check the /products page. If they sell physical products with their own manufacturing, they are E1=PASS even if the About page uses 'solutions' language." |
-| **Acquisition blind spot** | Company was independent 3 years ago but recently acquired. Website hasn't updated ownership info. | Cross-reference with VCCircle/ET acquisition databases. Auto-flag if company name appears in acquisition news. |
+I ran into these patterns during Part A and they will absolutely recur at scale:
 
-### QA Process
+**Acquisition blind spots.** The company website still shows the original founder's name but the company was acquired eighteen months ago. The AI reads the website and sees a promoter-driven specialty manufacturer. It is wrong. The company is now a subsidiary of a large group and no longer fits the ICP. Mitigation: cross-reference every A-band and B-band pass against VCCircle and Economic Times acquisition databases. Auto-flag any company name that appears in M&A news from the last three years.
 
-**Step 1: Auto-QA (Programmatic Flags)**
-- Flag companies where all 6 scores are "high confidence" but total is exactly 40-50 → likely inflated borderlines
-- Flag companies where C3 evidence only mentions ISO 9001/14001 → baseline cert, not differentiating
-- Flag companies where C6 evidence references news older than 2024 → stale growth
-- Flag companies where revenue data is missing → may be above Rs.500Cr or below Rs.50Cr
+**CRO versus manufacturer confusion.** Many Indian pharma companies describe themselves as providing "solutions" and "services" but actually manufacture physical products. The AI takes the language too literally and fails them on E1. Mitigation: include an explicit instruction in the prompt — "Check the products page. If they sell physical products manufactured in their own facility, they are E1 PASS even if the about page uses services language."
 
-**Step 2: Human QA (Manual Review)**
-- Review all ~350 flagged companies. Estimated: 3-4 minutes per company = ~20 hours total
-- For each flagged company: open website, verify 2-3 key claims, adjust scores
-- Accept, reject, or reclassify
-- Spot-check 75 random "strong pass" companies (should mostly hold up — verify anyway)
+**Revenue data absence.** For private companies, the AI often cannot determine revenue band. It scores C6 as "unknown" and passes the company with an incomplete profile. Mitigation: auto-flag any company where revenue band is listed as unknown or not available. These get routed to human QA where I manually check Tracxn or Tofler.
 
-**Step 3: Final Assembly**
-- All strong_pass (expected ~700-800) → include
-- QA-verified pass (expected ~300-400) → include
-- All remaining borderline/unverified → exclude
-- Target: **1000 verified companies**
+### The QA Process
 
-### Week 3-4 Tasks
-| Day | Task |
-|-----|------|
-| 19-20 | Run auto-QA flags. Separate flagged vs. clean pools. |
-| 20-24 | Human QA on ~350 flagged companies (3 hours/day × 4 days). |
-| 24-25 | Spot-check 75 random strong_pass companies. |
-| 25-27 | Final assembly: merge clean strong_pass + QA-verified. Deduplicate. Verify count >= 1000. |
-| 27-28 | Add personalization hooks for top 250 (priority outreach tier). Each hook = 1 specific, verifiable, recent fact about the company. |
-| 28-29 | Format final deliverable: master CSV, summary dashboard, methodology doc. |
-| 30 | Buffer day for overruns. |
+**Automated flags (Day 19 to 20):** Script runs through all scored companies and flags four types: companies where all six scores are high-confidence pass but total is exactly 40 to 50 (suspiciously borderline), companies where C3 evidence only mentions ISO certifications (inflation risk), companies where C6 evidence references news older than 2024 (stale), and companies where revenue data is missing (needs verification). Expected: about 350 flagged companies.
+
+**Human review (Day 20 to 24):** I go through all 350 flagged companies manually. For each one: open the website, verify two to three key claims, adjust scores up or down, accept or reject. This takes about 3 to 4 minutes per company, so roughly 20 hours total, which I would spread across 4 days at 5 hours per day.
+
+**Spot-check of clean passes (Day 24 to 25):** Randomly sample 75 companies from the unflagged strong-pass pool. These should hold up. If more than 10 percent fail on spot-check, there is a systematic problem in the scoring prompt and I need to recalibrate and re-run.
+
+**Final assembly (Day 25 to 28):** Merge clean strong-pass pool with QA-verified companies. Deduplicate one final time. Verify total count is at or above 1000. For the top 250 companies (highest Federer scores), write a personalization hook — one specific, verifiable, recent fact about the company that a sales rep could use in a first-touch email.
+
+**Day 29 to 30:** Buffer. Something always goes wrong. Scrapers break, APIs hit rate limits, a batch of companies turns out to be in the wrong segment. Two buffer days keep the deadline safe.
 
 ---
 
-## Weekly Summary
+## What The Final Deliverable Looks Like
 
-| Week | Focus | Key Output |
-|------|-------|------------|
-| **1** | Sourcing universe | 4000 company universe: names, cities, segment tags, websites |
-| **2** | Scraping + AI scoring | All companies scraped and first-pass scored. ~1400 passes. |
-| **3** | Re-scoring + QA | Borderlines re-scored. Human QA begins on flagged companies. |
-| **4** | QA + final assembly | 1000 verified companies. Top 250 with personalization hooks. |
+It is not just a spreadsheet with 1000 rows. That would be the Type-A output.
 
----
+Here is what I would deliver:
 
-## Risk Mitigation
+**Master CSV.** 1000 companies, each with name, website, city, segment, products, revenue band, decision-maker name and title, E1 and E2 gate status, C3 through C8 scores with evidence text, overall Federer score, verdict (pass or borderline), and confidence flags.
 
-| Risk | Probability | Impact | Mitigation |
-|------|-------------|--------|------------|
-| Yield lower than 25% | Medium | Need more raw universe | Expand: add 3-4 more expo lists, state industrial directories (MIDC, GIDC, TSIIC), Google Maps scraping of industrial areas. |
-| Scraper blocked by websites | High (for ~10%) | Loss of data for some companies | Rotate user agents, add delays, use residential proxies. Fall back to manual research for high-priority blocked companies. |
-| AI scoring accuracy < 80% | Medium | Too many false positives/negatives | Retune prompt on calibration set. Split into 2-step: Haiku for E1/E2/C5 (factual), Sonnet for C3/C4/C7 (judgment). |
-| QA bottleneck (too many flags) | Medium | Time pressure in week 4 | Tighten auto-QA rules to reduce human load. Prioritize A-band candidates over C-band borderlines. |
-| Deduplication errors | Low | Inflated count | Fuzzy matching (Levenshtein distance) + CIN matching for listed companies. Manual review of top 100 suspected duplicates. |
-| Private company data gaps | High | C7/C8 scores uncertain | Acknowledge uncertainty with confidence flags. Offer to verify through direct outreach in follow-up phase. |
+**Priority 250 list.** The top 250 companies ranked by Federer score, each with a personalization hook ready for first-touch outreach. These are the companies where DT should call first.
+
+**Source analysis.** Which sourcing channels produced which companies in the final 1000. This tells DT where to invest in future sourcing — if DSIR produces 300 qualified companies while expo directories only produce 80, that changes the sourcing strategy for the next batch.
+
+**Fail analysis.** The top patterns in disqualified companies. If 40 percent of fails are due to acquisition by a larger group, that is a market insight about consolidation trends in Indian specialty manufacturing.
+
+**Code repository.** All scraping scripts, scoring pipeline code, QA flagging logic, and deduplication utilities. Fully documented and reproducible so the next person can run the same pipeline on a different city or segment without starting from scratch.
 
 ---
 
-## Tools and Budget
+## What I Would Do Differently Knowing What I Know Now
 
-| Tool | Purpose | Cost |
-|------|---------|------|
-| Claude Haiku API | First-pass ICP scoring (2500 companies) | ~Rs.1,000 |
-| Claude Sonnet API | Borderline re-scoring (625 companies) | ~Rs.2,188 |
-| Antigravity | MCA data extraction, company discovery, code assistance | Licence provided |
-| Playwright + Python | Website scraping, automation | Free (open source) |
-| GitHub Copilot | Code assistance for scraper and pipeline | Licence provided |
-| LinkedIn Sales Navigator | DM discovery, company enrichment, C4 scoring | Licence provided |
-| Screener.in | Listed company financial filtering | Free tier |
-| Tofler / Zauba Corp | Private company financials, director data | Free tier + selective reports |
-| Google Sheets / PostgreSQL | Master data storage and QA tracking | Free |
-| **Total estimated cost** | | **~Rs.3,200** |
+After doing Part A manually, three things became clear:
+
+First, start with structured databases instead of Google. I spent too much time in Part A chasing Google search results that led to companies that were too large, too small, or already acquired. DSIR and BSE lists are pre-filtered for quality and save hours of wasted research time.
+
+Second, invest heavily in the scoring prompt. The LLM prompt for C3 and C4 and C7 scoring needs careful calibration with real worked examples. I would spend two to three hours perfecting the prompt on a calibration set of 20 companies before running it at scale. That upfront investment pays for itself a hundred times over in reduced human QA downstream.
+
+Third, build the deduplication pipeline on day one, not day twenty-five. Company name matching in India is a nightmare. The same company appears as five different text strings across different databases. Solving this early prevents inflated counts and wasted scoring runs on duplicates.
 
 ---
 
-## What I Would Do Differently From Part A
+## Budget
 
-Having done Part A manually, here's what I'd change for scale:
+Total estimated AI cost for the entire pipeline: approximately Rs 3200. That is it. Haiku scoring costs about Rs 1000. Sonnet re-scoring costs about Rs 2200. Scraping runs on a local machine for free. Everything else is publicly available data and manual effort.
 
-1. **Start with structured databases, not Google.** DSIR and BSE/NSE lists are pre-filtered for quality. Google gives you noise that wastes research time.
-
-2. **Invest in the scoring prompt.** The LLM prompt for C3/C4/C7 scoring needs to be carefully calibrated with worked examples. Spending 2-3 hours perfecting the prompt saves 100+ hours of human QA.
-
-3. **Build the deduplication pipeline early.** Company name matching is harder than it looks. "ABC Pvt Ltd" vs "A.B.C. Private Limited" vs "ABC (India) Pvt. Ltd." are all the same company. Solve this in Week 1, not Week 4.
-
-4. **Track sources per company.** For every company in the final list, record which source(s) it came from. This tells you which sources have the best yield for future batches.
-
-5. **Accept the 30% failure rate.** Trying to get every company to score above 60 is a waste of time. Budget for 70% of investigated companies being fails, and plan your time accordingly.
-
----
-
-## Final Deliverable
-
-1. **Master CSV** — 1000 companies, each with: name, website, city, segment, products, revenue band, decision-maker, E1-E2 gates, C3-C8 scores with evidence, overall Federer score, verdict, confidence flags
-2. **Priority-250 list** — top 250 companies with personalization hooks ready for first-touch outreach
-3. **Methodology document** — sources used, scraper architecture, scoring prompt, QA process, yield rates at each stage
-4. **Code repository** — all scraping scripts, scoring pipeline, data processing notebooks, reproducible end-to-end
-5. **Source analysis** — which sources contributed how many final companies (to inform future sourcing investment)
-6. **Fail analysis** — common patterns in disqualified companies (to sharpen future pre-filters)
-
----
-
-*Submitted as part of the DeepThought Business Analytics Internship assignment.*
+The constraint is not money. It is judgment — knowing which companies are genuinely Federer-qualified versus which ones just look like it from a website scrape. That judgment comes from understanding the ICP deeply enough to encode it into a scoring prompt that produces reliable results at scale. That is the hard part, and it is what I spent most of my time on during Part A.
